@@ -1,0 +1,84 @@
+﻿<UserControl x:Class="QMusic.Wpf.Controls.PageStateOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             x:Name="Root"
+             Visibility="Collapsed">
+    <Grid Background="{DynamicResource OverlayScrimBrush}">
+        <StackPanel x:Name="LoadingPanel"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <materialDesign:PackIcon Kind="Loading"
+                                     Width="34"
+                                     Height="34"
+                                     HorizontalAlignment="Center"
+                                     Foreground="{DynamicResource AccentBrush}"
+                                     RenderTransformOrigin="0.5,0.5">
+                <materialDesign:PackIcon.RenderTransform>
+                    <RotateTransform x:Name="SpinnerRotate" />
+                </materialDesign:PackIcon.RenderTransform>
+                <materialDesign:PackIcon.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
+                                                 Storyboard.TargetProperty="Angle"
+                                                 From="0"
+                                                 To="360"
+                                                 Duration="0:0:0.9" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </materialDesign:PackIcon.Triggers>
+            </materialDesign:PackIcon>
+            <TextBlock Margin="0,12,0,0"
+                       Text="{loc:Loc Key='正在加载好音乐…'}"
+                       FontFamily="{StaticResource AppFontFamily}"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <Border x:Name="ErrorPanel"
+                Width="420"
+                Padding="26"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource DialogSurfaceBrush}"
+                BorderBrush="{DynamicResource DialogBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Visibility="Collapsed">
+            <StackPanel>
+                <materialDesign:PackIcon Kind="AlertCircleOutline"
+                                         Width="30"
+                                         Height="30"
+                                         Foreground="{DynamicResource WarningBrush}" />
+                <TextBlock Margin="0,14,0,0"
+                           Text="{loc:Loc Key='加载遇到一点问题'}"
+                           FontFamily="{StaticResource AppFontFamily}"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock x:Name="ErrorText"
+                           Margin="0,8,0,20"
+                           FontFamily="{StaticResource AppFontFamily}"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+                <Button HorizontalAlignment="Left"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding ReloadCommand, ElementName=Root}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Refresh"
+                                                 Width="15"
+                                                 Height="15"
+                                                 Margin="0,0,6,0"
+                                                 VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Loc Key='重新加载'}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

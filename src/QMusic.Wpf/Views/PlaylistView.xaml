@@ -1,0 +1,217 @@
+﻿<UserControl x:Class="QMusic.Wpf.Views.PlaylistView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid>
+        <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+            <StackPanel Margin="34,26,28,46">
+                <TextBlock Text="{loc:Loc Key='精选歌单'}"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextTertiaryBrush}" />
+
+                <Border Margin="0,12,0,0"
+                        Padding="26"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="22">
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="196" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <controls:CoverArt Width="184"
+                                           Height="184"
+                                           CornerRadius="18"
+                                           Source="{Binding CoverUrl}">
+                            <controls:CoverArt.Effect>
+                                <DropShadowEffect BlurRadius="28"
+                                                  ShadowDepth="8"
+                                                  Opacity="0.4"
+                                                  Color="#000000" />
+                            </controls:CoverArt.Effect>
+                        </controls:CoverArt>
+
+                        <StackPanel Grid.Column="1"
+                                    Margin="28,2,0,0"
+                                    VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Padding="10,4"
+                                        Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="10">
+                                    <TextBlock Text="{Binding TagText}"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                                <TextBlock Margin="12,0,0,0"
+                                           Text="{Binding Creator}"
+                                           VerticalAlignment="Center"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Margin="8,0,0,0"
+                                           Text="{Binding MetaText}"
+                                           VerticalAlignment="Center"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                            </StackPanel>
+
+                            <TextBlock Margin="0,12,0,0"
+                                       Text="{Binding DisplayTitle}"
+                                       FontSize="30"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Margin="0,10,0,0"
+                                       Text="{Binding Description}"
+                                       MaxHeight="42"
+                                       FontSize="12"
+                                       LineHeight="20"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding Description, Converter={StaticResource NonEmptyStringToVisibilityConverter}}" />
+
+                            <StackPanel Margin="0,20,0,0" Orientation="Horizontal">
+                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding PlayAllCommand}"
+                                        IsEnabled="{Binding HasSongs}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Play"
+                                                                 Width="17"
+                                                                 Height="17"
+                                                                 Margin="0,0,7,0"
+                                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Loc Key='播放全部'}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="10,0,0,0"
+                                        Command="{Binding DownloadAllCommand}"
+                                        IsEnabled="{Binding HasSongs}"
+                                        ToolTip="{loc:Loc Key='以下载设置中的默认音质下载全部歌曲'}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="DownloadOutline"
+                                                                 Width="16"
+                                                                 Height="16"
+                                                                 Margin="0,0,7,0"
+                                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Loc Key='下载全部'}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="10,0,0,0"
+                                        IsEnabled="{Binding CanFavoritePlaylist}"
+                                        ToolTip="{Binding PlaylistFavoriteActionText}"
+                                        AutomationProperties.Name="{Binding PlaylistFavoriteActionText}"
+                                        Command="{Binding TogglePlaylistFavoriteCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16"
+                                                                 Height="16"
+                                                                 Margin="0,0,7,0"
+                                                                 VerticalAlignment="Center">
+                                            <materialDesign:PackIcon.Style>
+                                                <Style TargetType="materialDesign:PackIcon">
+                                                    <Setter Property="Kind" Value="HeartOutline" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPlaylistFavorite}" Value="True">
+                                                            <Setter Property="Kind" Value="Heart" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </materialDesign:PackIcon.Style>
+                                        </materialDesign:PackIcon>
+                                        <TextBlock Text="{Binding PlaylistFavoriteActionText}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Margin="6,0,0,0"
+                                        Command="{Binding ReloadCommand}"
+                                        ToolTip="{loc:Loc Key='刷新歌单'}">
+                                    <materialDesign:PackIcon Kind="Refresh"
+                                                             Width="17"
+                                                             Height="17" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="4,26,4,10">
+                    <TextBlock Text="{loc:Loc Key='歌曲列表'}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Text="{Binding MetaText}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                </Grid>
+
+                <controls:SongList x:Name="TrackList"
+                                   Songs="{Binding Songs}"
+                                   CurrentSongId="{Binding CurrentSongId}"
+                                   IsPlaying="{Binding IsPlaying}"
+                                   PlayCommand="{Binding PlaySongCommand}"
+                                   DownloadCommand="{Binding DownloadSongCommand}"
+                                   FavoriteCommand="{Binding ToggleFavoriteCommand}"
+                                   FavoriteSongs="{Binding FavoriteSongs}"
+                                   EmptyText="{loc:Loc Key='这个歌单暂时没有可播放的歌曲'}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:PageStateOverlay IsLoading="{Binding IsLoading}"
+                                   ErrorMessage="{Binding ErrorMessage}"
+                                   ReloadCommand="{Binding ReloadCommand}" />
+
+        <Button Width="38"
+                Height="38"
+                Padding="0"
+                Margin="0,0,28,22"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand"
+                FocusVisualStyle="{x:Null}"
+                ToolTip="{loc:Loc Key='定位当前播放'}"
+                AutomationProperties.Name="{loc:Loc Key='定位当前播放'}"
+                Click="LocateCurrent_Click"
+                Visibility="{Binding CanLocateCurrentSong, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="LocateSurface"
+                            Background="#2831C27C"
+                            BorderBrush="#5531C27C"
+                            BorderThickness="1"
+                            CornerRadius="19">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="LocateSurface" Property="Background" Value="#3C31C27C" />
+                            <Setter TargetName="LocateSurface" Property="BorderBrush" Value="#7A31C27C" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="LocateSurface" Property="Background" Value="#5231C27C" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <materialDesign:PackIcon Kind="CrosshairsGps"
+                                     Width="17"
+                                     Height="17"
+                                     Foreground="{DynamicResource AccentBrush}" />
+        </Button>
+    </Grid>
+</UserControl>

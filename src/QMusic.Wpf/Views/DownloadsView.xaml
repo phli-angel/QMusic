@@ -1,0 +1,510 @@
+﻿<UserControl x:Class="QMusic.Wpf.Views.DownloadsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <UserControl.Resources>
+        <Style x:Key="DownloadActionButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="1,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+            <StackPanel Margin="34,26,28,46">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Key='下载管理'}"
+                                   Style="{StaticResource PageTitleTextStyle}" />
+                        <TextBlock Margin="1,7,0,0"
+                                   Text="{loc:Loc Key='支持排队、暂停与断点续传，下载进度会自动保存'}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Border HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Padding="11,6"
+                            Background="{DynamicResource InfoSurfaceBrush}"
+                            CornerRadius="12">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5"
+                                     Margin="0,0,6,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="{loc:Loc Key='断点续传已开启'}"
+                                       FontSize="10.5"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid Margin="0,22,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="204" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="204" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Padding="16"
+                            Background="{DynamicResource CardBrush}"
+                            CornerRadius="15">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="32" Height="32"
+                                        Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="9">
+                                    <materialDesign:PackIcon Kind="DownloadOutline"
+                                                             Width="17"
+                                                             Height="17"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{loc:Loc Key='进行中'}"
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock Text="{Binding ActiveCount}"
+                                               FontFamily="Segoe UI"
+                                               FontSize="21"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1"
+                                       Margin="0,10,0,0"
+                                       Text="{Binding TotalSpeedText}"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2"
+                            Padding="16"
+                            Background="{DynamicResource CardBrush}"
+                            CornerRadius="15">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="32" Height="32"
+                                        Background="{DynamicResource IconSurfaceBrush}"
+                                        CornerRadius="9">
+                                    <materialDesign:PackIcon Kind="CheckCircleOutline"
+                                                             Width="17"
+                                                             Height="17"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{loc:Loc Key='已完成'}"
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock Text="{Binding CompletedCount}"
+                                               FontFamily="Segoe UI"
+                                               FontSize="21"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1"
+                                       Margin="0,10,0,0"
+                                       Text="{loc:Loc Key='本地音乐可离线播放'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="4"
+                            Padding="17"
+                            Background="{DynamicResource CardBrush}"
+                            CornerRadius="15">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32"
+                                    Background="{DynamicResource IconSurfaceBrush}"
+                                    CornerRadius="9">
+                                <materialDesign:PackIcon Kind="FolderMusicOutline"
+                                                         Width="17"
+                                                         Height="17"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1"
+                                        Margin="10,0,14,0"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="{loc:Loc Key='下载目录'}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <TextBlock Text="{Binding DownloadDirectory}"
+                                           Margin="0,3,0,0"
+                                           ToolTip="{Binding DownloadDirectory}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                        ToolTip="{loc:Loc Key='打开下载目录'}"
+                                        Command="{Binding OpenDirectoryCommand}">
+                                    <materialDesign:PackIcon Kind="FolderOpenOutline"
+                                                             Width="17"
+                                                             Height="17" />
+                                </Button>
+                                <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                        ToolTip="{loc:Loc Key='更改下载目录'}"
+                                        Command="{Binding BrowseDirectoryCommand}">
+                                    <materialDesign:PackIcon Kind="PencilOutline"
+                                                             Width="16"
+                                                             Height="16" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Margin="0,20,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="DownloadFilters"
+                                     Style="{StaticResource SegmentRadioButtonStyle}"
+                                     Content="{loc:Loc Key='全部'}"
+                                     IsChecked="{Binding IsAllFilter, Mode=OneWay}"
+                                     Command="{Binding SetAllFilterCommand}" />
+                        <RadioButton GroupName="DownloadFilters"
+                                     Style="{StaticResource SegmentRadioButtonStyle}"
+                                     Content="{loc:Loc Key='进行中'}"
+                                     Margin="4,0,0,0"
+                                     IsChecked="{Binding IsActiveFilter, Mode=OneWay}"
+                                     Command="{Binding SetActiveFilterCommand}" />
+                        <RadioButton GroupName="DownloadFilters"
+                                     Style="{StaticResource SegmentRadioButtonStyle}"
+                                     Content="{loc:Loc Key='已完成'}"
+                                     Margin="4,0,0,0"
+                                     IsChecked="{Binding IsCompletedFilter, Mode=OneWay}"
+                                     Command="{Binding SetCompletedFilterCommand}" />
+                    </StackPanel>
+
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding PauseAllCommand}"
+                                IsEnabled="{Binding HasActiveDownloads}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Pause"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Margin="0,0,5,0"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc Key='全部暂停'}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding ResumeAllCommand}"
+                                IsEnabled="{Binding HasActiveDownloads}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Play"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Margin="0,0,5,0"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc Key='全部继续'}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding ClearCompletedCommand}"
+                                IsEnabled="{Binding HasCompletedDownloads}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Broom"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Margin="0,0,5,0"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc Key='清除已完成'}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Border Padding="15,11"
+                        Background="{DynamicResource SubtleSurfaceBrush}"
+                        CornerRadius="12"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Key='默认下载音质'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <ItemsControl Margin="12,0,0,0"
+                                          ItemsSource="{Binding QualityOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton GroupName="DownloadQuality"
+                                                     Style="{StaticResource QualityRadioButtonStyle}"
+                                                     Content="{Binding Label}"
+                                                     Command="{Binding DataContext.SelectQualityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     CommandParameter="{Binding}">
+                                            <RadioButton.IsChecked>
+                                                <MultiBinding Converter="{StaticResource EqualityConverter}"
+                                                              Mode="OneWay">
+                                                    <Binding Path="DataContext.SelectedQuality.Value"
+                                                             RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                    <Binding Path="Value" />
+                                                </MultiBinding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <TextBlock Margin="0,7,0,0"
+                                   Text="{loc:Loc Key='音质设置会应用到之后从歌单、搜索等页面发起的下载'}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding VisibleItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,10"
+                                    Padding="16"
+                                    Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="226" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <controls:CoverArt Width="52"
+                                                       Height="52"
+                                                       CornerRadius="10"
+                                                       Source="{Binding CoverUrl}" />
+
+                                    <StackPanel Grid.Column="1"
+                                                Margin="14,0,20,0"
+                                                VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Title}"
+                                                       MaxWidth="420"
+                                                       FontSize="13.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <Border Margin="9,0,0,0"
+                                                    Padding="7,2"
+                                                    Background="{DynamicResource ChipSurfaceBrush}"
+                                                    CornerRadius="7"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding QualityText}"
+                                                           FontSize="9.5"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Artist}"
+                                                   Margin="0,4,0,0"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ProgressBar Maximum="100"
+                                                         Value="{Binding Snapshot.Progress, Mode=OneWay}"
+                                                         VerticalAlignment="Center"
+                                                         Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <ProgressBar.Style>
+                                                    <Style TargetType="ProgressBar"
+                                                           BasedOn="{StaticResource DownloadProgressStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ProgressBar.Style>
+                                            </ProgressBar>
+                                            <TextBlock Grid.Column="1"
+                                                       Margin="12,0,0,0"
+                                                       Text="{Binding ProgressText}"
+                                                       FontFamily="Segoe UI"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                                       Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </Grid>
+
+                                        <TextBlock Margin="0,6,0,0"
+                                                   Text="{Binding DetailText}"
+                                                   FontSize="10.5"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Right">
+                                        <TextBlock HorizontalAlignment="Right"
+                                                   Text="{Binding StatusText}"
+                                                   FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDownloading}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <StackPanel Margin="0,7,0,0"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='暂停'}"
+                                                    Command="{Binding DataContext.PauseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanPause, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="Pause" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='继续'}"
+                                                    Command="{Binding DataContext.ResumeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanResume, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="Play" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='取消'}"
+                                                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="Close" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='重新下载'}"
+                                                    Command="{Binding DataContext.RetryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='播放本地文件'}"
+                                                    Foreground="{DynamicResource AccentBrush}"
+                                                    Command="{Binding DataContext.PlayDownloadedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanPlay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="PlayCircleOutline" Width="17" Height="17" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='在文件夹中显示'}"
+                                                    Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanReveal, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Style="{StaticResource DownloadActionButtonStyle}"
+                                                    ToolTip="{loc:Loc Key='删除任务'}"
+                                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16" />
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Margin="0,64,0,26"
+                            HorizontalAlignment="Center"
+                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <materialDesign:PackIcon Kind="DownloadOffOutline"
+                                             Width="40"
+                                             Height="40"
+                                             HorizontalAlignment="Center"
+                                             Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <TextBlock Margin="0,12,0,0"
+                               Text="{Binding EmptyMessage}"
+                               HorizontalAlignment="Center"
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,16,0,0"
+                            HorizontalAlignment="Center"
+                            Command="{Binding OpenDirectoryCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderOpenOutline"
+                                                     Width="15"
+                                                     Height="15"
+                                                     Margin="0,0,6,0"
+                                                     VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Key='打开下载目录'}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:PageStateOverlay IsLoading="{Binding IsLoading}"
+                                   ErrorMessage="{Binding ErrorMessage}"
+                                   ReloadCommand="{Binding ReloadCommand}" />
+    </Grid>
+</UserControl>

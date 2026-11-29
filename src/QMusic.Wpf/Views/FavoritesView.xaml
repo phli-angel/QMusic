@@ -1,0 +1,108 @@
+<UserControl x:Class="QMusic.Wpf.Views.FavoritesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid>
+        <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+            <StackPanel Margin="34,26,28,46">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Heart"
+                                             Width="26"
+                                             Height="26"
+                                             VerticalAlignment="Center"
+                                             Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{loc:Loc Key='我喜欢的音乐'}"
+                               Margin="10,0,0,0"
+                               Style="{StaticResource PageTitleTextStyle}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Margin="1,8,0,0"
+                           Text="{Binding CountText}"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                <Button Style="{StaticResource PrimaryButtonStyle}"
+                        Height="40"
+                        Padding="18,0"
+                        Margin="0,18,0,22"
+                        HorizontalAlignment="Left"
+                        IsEnabled="{Binding HasSongs}"
+                        Command="{Binding PlayAllCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Play"
+                                                 Width="17"
+                                                 Height="17"
+                                                 Margin="0,0,6,0"
+                                                 VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Loc Key='播放全部'}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Grid Margin="4,4,4,10">
+                    <TextBlock Text="{loc:Loc Key='歌曲列表'}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Text="{Binding CountText}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                </Grid>
+
+                <controls:SongList x:Name="TrackList"
+                                   Songs="{Binding Songs}"
+                                   CurrentSongId="{Binding CurrentSongId}"
+                                   IsPlaying="{Binding IsPlaying}"
+                                   PlayCommand="{Binding PlaySongCommand}"
+                                   DownloadCommand="{Binding DownloadSongCommand}"
+                                   FavoriteCommand="{Binding RemoveFavoriteCommand}"
+                                   FavoriteSongs="{Binding FavoriteSongs}"
+                                   EmptyText="{loc:Loc Key='还没有喜欢的歌曲，去收藏几首吧'}" />
+
+                <Grid Margin="4,34,4,14">
+                    <TextBlock Text="{loc:Loc Key='收藏的歌单'}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Text="{Binding PlaylistCountText}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Playlists}"
+                              ItemTemplate="{StaticResource PlaylistCardTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="5" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <StackPanel Margin="0,12,0,20"
+                            HorizontalAlignment="Center"
+                            Visibility="{Binding HasPlaylists, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                    <materialDesign:PackIcon Kind="PlaylistMusic"
+                                             Width="34"
+                                             Height="34"
+                                             HorizontalAlignment="Center"
+                                             Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <TextBlock Margin="0,10,0,0"
+                               Text="{loc:Loc Key='还没有收藏的歌单'}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:PageStateOverlay IsLoading="{Binding IsLoading}"
+                                   ErrorMessage="{Binding ErrorMessage}"
+                                   ReloadCommand="{Binding ReloadCommand}" />
+    </Grid>
+</UserControl>

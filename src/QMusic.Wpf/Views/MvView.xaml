@@ -1,0 +1,90 @@
+﻿<UserControl x:Class="QMusic.Wpf.Views.MvView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid>
+        <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+            <StackPanel Margin="34,26,28,46">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="MV"
+                                   Style="{StaticResource PageTitleTextStyle}" />
+                        <TextBlock Margin="1,7,0,0"
+                                   Text="{loc:Loc Key='把好音乐，也变成好画面'}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Border HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Padding="12,7"
+                            Background="{DynamicResource ChipSurfaceBrush}"
+                            CornerRadius="12">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="HighDefinition"
+                                                     Width="15"
+                                                     Height="15"
+                                                     Margin="0,0,6,0"
+                                                     Foreground="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="{loc:Loc Key='高清 MV'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Margin="0,20,0,0"
+                        Padding="18,14"
+                        Background="{DynamicResource InfoSurfaceBrush}"
+                        BorderBrush="{DynamicResource InfoBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36"
+                                Height="36"
+                                Background="{DynamicResource IconSurfaceBrush}"
+                                CornerRadius="10">
+                            <materialDesign:PackIcon Kind="PlayCircleOutline"
+                                                     Width="20"
+                                                     Height="20"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     Foreground="#69D8D5" />
+                        </Border>
+                        <StackPanel Grid.Column="1"
+                                    Margin="13,0,0,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Key='热门音乐现场'}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{loc:Loc Key='点击任意 MV 即可进入沉浸式播放；播放源由公开接口实时解析。'}"
+                                       Margin="0,3,0,0"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ItemsControl Margin="0,24,0,0"
+                              ItemsSource="{Binding Mvs}"
+                              ItemTemplate="{StaticResource MvCardTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:PageStateOverlay IsLoading="{Binding IsLoading}"
+                                   ErrorMessage="{Binding ErrorMessage}"
+                                   ReloadCommand="{Binding ReloadCommand}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,325 @@
+﻿<UserControl x:Class="QMusic.Wpf.Controls.BannerCarousel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             x:Name="Root"
+             Height="292"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded">
+    <UserControl.Resources>
+        <Style x:Key="CarouselArrowStyle" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ArrowBorder"
+                                Background="{DynamicResource IconSurfaceBrush}"
+                                BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="17">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ArrowBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="ArrowBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ArrowBorder" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DotItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Dot"
+                                Width="7"
+                                Height="7"
+                                Margin="0,0,8,0"
+                                Background="{DynamicResource OverlayStrongBrush}"
+                                CornerRadius="4" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource TextTertiaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Dot" Property="Width" Value="24" />
+                                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DotListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DotItemStyle}" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BannerClickStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Card"
+          Cursor="Hand"
+          Background="{DynamicResource CardBrush}"
+          MouseEnter="OnMouseEnter"
+          MouseLeave="OnMouseLeave"
+          controls:RoundedClip.Radius="22">
+
+        <!-- Stretched Gaussian-blurred backdrop -->
+        <Image HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch"
+               Margin="-28"
+               Stretch="UniformToFill"
+               Opacity="0.96"
+               IsHitTestVisible="False"
+               RenderOptions.BitmapScalingMode="Linear"
+               Source="{Binding SelectedBanner.ImageSource, ElementName=Root, Converter={StaticResource StringToImageSourceConverter}}">
+            <Image.Effect>
+                <BlurEffect Radius="58"
+                            KernelType="Gaussian"
+                            RenderingBias="Performance" />
+            </Image.Effect>
+        </Image>
+
+        <Border Background="{DynamicResource BannerVeilBrush}" IsHitTestVisible="False" />
+
+        <!-- Frosted glass veil -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Offset="0" Color="#2AFFFFFF" />
+                    <GradientStop Offset="0.38" Color="#12FFFFFF" />
+                    <GradientStop Offset="1" Color="#07FFFFFF" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <RadialGradientBrush Center="0.82,0.22"
+                                     GradientOrigin="0.82,0.22"
+                                     RadiusX="0.58"
+                                     RadiusY="0.95">
+                    <GradientStop Offset="0" Color="#3C4E8FD8" />
+                    <GradientStop Offset="1" Color="#004E8FD8" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#3A31C27C" />
+                    <GradientStop Offset="0.52" Color="#1331C27C" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <RadialGradientBrush Center="0.68,0.9"
+                                     GradientOrigin="0.68,0.9"
+                                     RadiusX="0.52"
+                                     RadiusY="0.72">
+                    <GradientStop Offset="0" Color="#32D99856" />
+                    <GradientStop Offset="1" Color="#00D99856" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Rectangle Fill="{DynamicResource WindowBackgroundBrush}"
+                   Stretch="Fill"
+                   IsHitTestVisible="False">
+            <Rectangle.OpacityMask>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#B0FFFFFF" />
+                    <GradientStop Offset="0.42" Color="#3CFFFFFF" />
+                    <GradientStop Offset="0.82" Color="#00FFFFFF" />
+                </LinearGradientBrush>
+            </Rectangle.OpacityMask>
+        </Rectangle>
+
+        <!-- Sharp artwork in a frosted glass frame -->
+        <Grid Width="348"
+              Height="242"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Margin="0,0,42,0"
+              IsHitTestVisible="False">
+            <Ellipse Width="360"
+                     Height="300"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Offset="0" Color="#2A6FCFA1" />
+                        <GradientStop Offset="1" Color="#006FCFA1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Border Padding="7"
+                    Background="{DynamicResource ChipSurfaceBrush}"
+                    BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="32"
+                                      ShadowDepth="10"
+                                      Opacity="0.5"
+                                      Color="#000000" />
+                </Border.Effect>
+                <controls:CoverArt CornerRadius="12"
+                                   Source="{Binding SelectedBanner.ImageSource, ElementName=Root}" />
+            </Border>
+        </Grid>
+
+        <Rectangle Fill="{DynamicResource WindowBackgroundBrush}"
+                   Stretch="Fill"
+                   IsHitTestVisible="False">
+            <Rectangle.OpacityMask>
+                <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                    <GradientStop Offset="0" Color="#A6FFFFFF" />
+                    <GradientStop Offset="0.24" Color="#00FFFFFF" />
+                </LinearGradientBrush>
+            </Rectangle.OpacityMask>
+        </Rectangle>
+
+        <Border CornerRadius="22"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                IsHitTestVisible="False" />
+
+        <Grid x:Name="HeroContent"
+              Margin="46,32,44,58"
+              VerticalAlignment="Center"
+              HorizontalAlignment="Left"
+              MaxWidth="480"
+              IsHitTestVisible="False">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="ContentTranslate" />
+            </Grid.RenderTransform>
+            <StackPanel>
+                <Border HorizontalAlignment="Left"
+                        Margin="0,0,0,14"
+                        Padding="11,5"
+                        Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource InfoBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12">
+                    <TextBlock Text="{Binding SelectedBanner.Tag, ElementName=Root}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+                <TextBlock Text="{Binding SelectedBanner.Title, ElementName=Root}"
+                           FontSize="38"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           TextOptions.TextRenderingMode="ClearType"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Margin="1,8,0,0"
+                           Text="{Binding SelectedBanner.Subtitle, ElementName=Root}"
+                           FontSize="14.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" />
+                <Border Margin="1,24,0,0"
+                        Padding="18,9"
+                        HorizontalAlignment="Left"
+                        Background="{DynamicResource AccentBrush}"
+                        CornerRadius="18">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding SelectedBanner.CallToAction, ElementName=Root}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="#07130D"
+                                   VerticalAlignment="Center" />
+                        <materialDesign:PackIcon Kind="ArrowRight"
+                                                 Width="15"
+                                                 Height="15"
+                                                 Margin="7,0,0,0"
+                                                 Foreground="#07130D"
+                                                 VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Button Style="{StaticResource BannerClickStyle}"
+                Command="{Binding OpenCommand, ElementName=Root}"
+                CommandParameter="{Binding SelectedBanner, ElementName=Root}"
+                AutomationProperties.Name="{loc:Loc Key='打开轮播推荐'}" />
+
+        <Grid Margin="46,0,30,22" VerticalAlignment="Bottom">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox x:Name="DotsList"
+                     Grid.Column="0"
+                     Style="{StaticResource DotListStyle}"
+                     ItemsSource="{Binding ItemsSource, ElementName=Root}"
+                     SelectedIndex="{Binding SelectedIndex, ElementName=Root, Mode=TwoWay}"
+                     VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Style="{StaticResource CarouselArrowStyle}"
+                        Margin="0,0,8,0"
+                        Click="Previous_Click"
+                        AutomationProperties.Name="{loc:Loc Key='上一张'}">
+                    <materialDesign:PackIcon Kind="ChevronLeft" Width="18" Height="18" Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Button>
+                <Button Style="{StaticResource CarouselArrowStyle}"
+                        Click="Next_Click"
+                        AutomationProperties.Name="{loc:Loc Key='下一张'}">
+                    <materialDesign:PackIcon Kind="ChevronRight" Width="18" Height="18" Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

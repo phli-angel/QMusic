@@ -1,0 +1,87 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+[Pp]ackages/
+*.nupkg
+*.snupkg
+*.tlog
+*.binlog
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.sln.ide/
+*.VC.db
+*.VC.VC.opendb
+*.psess
+*.vsp
+*.vspx
+*.sap
+*.ncb
+*.opendb
+
+# Visual Studio Code and Rider
+.vscode/
+.idea/
+*.DotSettings.user
+_ReSharper*/
+*.ReSharper
+*.sln.iml
+
+# Test and coverage results
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+coverage.*.xml
+*.TestResult.xml
+*.received.*
+*.verified.*
+
+# NuGet generated files
+project.lock.json
+project.assets.json
+*.nuget.g.props
+*.nuget.g.targets
+*.nuget.props
+*.nuget.targets
+
+# Publish and deployment
+*.pubxml.user
+*.publishsettings
+*.deploy
+*.azurePubxml
+*.serviceconfig
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+
+# Local tools and temporary files
+.dotnet/
+*.tmp
+*.temp
+*.bak
+*.cache
+*.pid
+*.log
+*.stackdump
+~$*
+*.swp
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini

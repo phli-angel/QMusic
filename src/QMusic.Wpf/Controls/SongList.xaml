@@ -1,0 +1,282 @@
+﻿<UserControl x:Class="QMusic.Wpf.Controls.SongList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QMusic.Wpf.Localization"
+             xmlns:controls="clr-namespace:QMusic.Wpf.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             x:Name="Root">
+    <UserControl.Resources>
+        <Style x:Key="RowActionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Hover"
+                                Background="Transparent"
+                                CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource OverlayMediumBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource OverlayStrongBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="1" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TrackItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="16,0,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="64" />
+                <ColumnDefinition Width="124" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{loc:Loc Key='序号'}"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+            <TextBlock Grid.Column="1"
+                       Text="{loc:Loc Key='歌曲'}"
+                       Margin="52,0,0,0"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+            <TextBlock Grid.Column="2"
+                       Text="{loc:Loc Key='专辑'}"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+            <TextBlock Grid.Column="3"
+                       Text="{loc:Loc Key='时长'}"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+        </Grid>
+
+        <Border Grid.Row="1"
+                Height="1"
+                Background="{DynamicResource DividerBrush}"
+                Margin="0,0,0,5" />
+
+        <ListBox x:Name="TracksList"
+                 Grid.Row="2"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ItemsSource="{Binding Songs, ElementName=Root}"
+                 ItemContainerStyle="{StaticResource TrackItemStyle}"
+                 AlternationCount="10000"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="False"
+                 VirtualizingPanel.IsVirtualizing="False"
+                 PreviewMouseWheel="TracksList_PreviewMouseWheel"
+                 MouseDoubleClick="TracksList_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="4,0"
+                            Padding="12,0"
+                            Height="56"
+                            CornerRadius="9">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                 Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource OverlaySoftBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Value="True">
+                                        <DataTrigger.Binding>
+                                            <MultiBinding Converter="{StaticResource EqualityConverter}">
+                                                <Binding Path="Id" />
+                                                <Binding Path="CurrentSongId"
+                                                         RelativeSource="{RelativeSource AncestorType={x:Type controls:SongList}}" />
+                                            </MultiBinding>
+                                        </DataTrigger.Binding>
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="190" />
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="124" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock VerticalAlignment="Center"
+                                       FontFamily="Segoe UI"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource IndexOffsetConverter}}" />
+
+                            <Grid Grid.Column="1" Margin="0,0,16,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:CoverArt Width="40"
+                                                   Height="40"
+                                                   CornerRadius="9"
+                                                   Source="{Binding CoverUrl}" />
+                                <StackPanel Grid.Column="1"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="13.5"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Artist}"
+                                               Margin="0,3,0,0"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Grid.Column="2"
+                                       Margin="0,0,16,0"
+                                       VerticalAlignment="Center"
+                                       Text="{Binding Album}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Column="3"
+                                       VerticalAlignment="Center"
+                                       Text="{Binding Duration, Converter={StaticResource DurationConverter}}"
+                                       FontFamily="Segoe UI"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+
+                            <StackPanel Grid.Column="4"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <controls:NowPlayingBars Width="16"
+                                                         Height="16"
+                                                         Margin="0,0,4,0"
+                                                         VerticalAlignment="Center"
+                                                         IsPlaying="{Binding IsPlaying, RelativeSource={RelativeSource AncestorType={x:Type controls:SongList}}}">
+                                    <controls:NowPlayingBars.IsCurrent>
+                                        <MultiBinding Converter="{StaticResource EqualityConverter}">
+                                            <Binding Path="Id" />
+                                            <Binding Path="CurrentSongId"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:SongList}}" />
+                                        </MultiBinding>
+                                    </controls:NowPlayingBars.IsCurrent>
+                                </controls:NowPlayingBars>
+                                <Button Style="{StaticResource RowActionButtonStyle}"
+                                        ToolTip="{loc:Loc Key='播放'}"
+                                        Command="{Binding PlayCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:SongList}}}"
+                                        CommandParameter="{Binding}">
+                                    <materialDesign:PackIcon Kind="Play"
+                                                             Width="17"
+                                                             Height="17"
+                                                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </Button>
+                                <Button Style="{StaticResource RowActionButtonStyle}"
+                                        ToolTip="{loc:Loc Key='下载'}"
+                                        Command="{Binding DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:SongList}}}"
+                                        CommandParameter="{Binding}">
+                                    <materialDesign:PackIcon Kind="DownloadOutline"
+                                                             Width="17"
+                                                             Height="17"
+                                                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </Button>
+                                <Button Command="{Binding FavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:SongList}}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip="{loc:Loc Key='喜欢/取消喜欢'}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource RowActionButtonStyle}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:SongList}}}"
+                                                             Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <materialDesign:PackIcon Width="16" Height="16">
+                                        <materialDesign:PackIcon.Style>
+                                            <Style TargetType="materialDesign:PackIcon">
+                                                <Setter Property="Kind" Value="HeartOutline" />
+                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource FavoriteContainsConverter}">
+                                                                <Binding Path="Id" />
+                                                                <Binding Path="FavoriteSongs"
+                                                                         RelativeSource="{RelativeSource AncestorType={x:Type controls:SongList}}" />
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter Property="Kind" Value="Heart" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </materialDesign:PackIcon.Style>
+                                    </materialDesign:PackIcon>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2"
+                    Margin="0,28,0,36"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding HasItems, ElementName=TracksList, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+            <materialDesign:PackIcon Kind="MusicNoteOffOutline"
+                                     Width="34"
+                                     Height="34"
+                                     HorizontalAlignment="Center"
+                                     Foreground="{DynamicResource TextTertiaryBrush}" />
+            <TextBlock Margin="0,10,0,0"
+                       Text="{Binding EmptyText, ElementName=Root}"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+        </StackPanel>
+    </Grid>
+</UserControl>
