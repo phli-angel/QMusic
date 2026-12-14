@@ -18,19 +18,6 @@
                 <materialDesign:PackIcon.RenderTransform>
                     <RotateTransform x:Name="SpinnerRotate" />
                 </materialDesign:PackIcon.RenderTransform>
-                <materialDesign:PackIcon.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
-                            <Storyboard RepeatBehavior="Forever">
-                                <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
-                                                 Storyboard.TargetProperty="Angle"
-                                                 From="0"
-                                                 To="360"
-                                                 Duration="0:0:0.9" />
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </materialDesign:PackIcon.Triggers>
             </materialDesign:PackIcon>
             <TextBlock Margin="0,12,0,0"
                        Text="{loc:Loc Key='正在加载好音乐…'}"

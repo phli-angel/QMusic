@@ -8,14 +8,16 @@
              SnapsToDevicePixels="True">
     <Grid ClipToBounds="True">
         <Border Background="{DynamicResource CoverFallbackBrush}"
-                CornerRadius="{Binding CornerRadius, ElementName=Root}" />
+                CornerRadius="{Binding CornerRadius, ElementName=Root}"
+                Visibility="{Binding ShowPlaceholder, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}" />
         <materialDesign:PackIcon Kind="{Binding PlaceholderIcon, ElementName=Root}"
                                  Width="32"
                                  Height="32"
                                  HorizontalAlignment="Center"
                                  VerticalAlignment="Center"
                                  Foreground="#70FFFFFF"
-                                 Opacity="0.55" />
+                                 Opacity="0.55"
+                                 Visibility="{Binding ShowPlaceholder, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}" />
         <Border x:Name="ImageLayer"
                 CornerRadius="{Binding CornerRadius, ElementName=Root}">
             <Border.Background>

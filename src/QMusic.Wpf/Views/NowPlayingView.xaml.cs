@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using QMusic.Wpf.Services;
 using QMusic.Wpf.ViewModels;
 
 namespace QMusic.Wpf.Views;
@@ -10,6 +11,8 @@ namespace QMusic.Wpf.Views;
 public partial class NowPlayingView : UserControl
 {
     private PlayerViewModel? _player;
+    private ThemeService? _theme;
+    private Window? _window;
     private AnimationClock? _discClock;
     private AnimationClock? _melodyClock;
     private bool _clockPaused;
@@ -24,7 +27,8 @@ public partial class NowPlayingView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        AttachPlayer();
+        AttachHost();
+        ResetLayerCaches();
         EnsureDiscClock();
         UpdateRotation();
     }
@@ -32,30 +36,54 @@ public partial class NowPlayingView : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         PauseDisc();
-        DetachPlayer();
+        DetachHost();
     }
 
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) =>
         UpdateRotation();
 
-    private void AttachPlayer()
+    private void AttachHost()
     {
-        DetachPlayer();
+        DetachHost();
         if (DataContext is NowPlayingViewModel viewModel)
         {
             _player = viewModel.Player;
             _player.PropertyChanged += OnPlayerPropertyChanged;
+            _theme = viewModel.Theme;
+            _theme.ThemeChanged += OnThemeChanged;
+        }
+
+        _window = Window.GetWindow(this);
+        if (_window is not null)
+        {
+            _window.StateChanged += OnWindowStateChanged;
         }
     }
 
-    private void DetachPlayer()
+    private void DetachHost()
     {
         if (_player is not null)
         {
             _player.PropertyChanged -= OnPlayerPropertyChanged;
             _player = null;
         }
+
+        if (_theme is not null)
+        {
+            _theme.ThemeChanged -= OnThemeChanged;
+            _theme = null;
+        }
+
+        if (_window is not null)
+        {
+            _window.StateChanged -= OnWindowStateChanged;
+            _window = null;
+        }
     }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e) => UpdateRotation();
+
+    private void OnThemeChanged(object? sender, EventArgs e) => ResetLayerCaches();
 
     private void OnPlayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -65,14 +93,36 @@ public partial class NowPlayingView : UserControl
         }
     }
 
+    private void ResetLayerCaches()
+    {
+        ApplyLayerCache(DiscLayer);
+        ApplyLayerCache(MelodyRingLayer);
+        MelodyRingLayer.InvalidateVisual();
+    }
+
+    private void ApplyLayerCache(UIElement element)
+    {
+        element.CacheMode = null;
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        element.CacheMode = new BitmapCache
+        {
+            RenderAtScale = scale > 0 ? scale : 1d,
+            SnapsToDevicePixels = true,
+            EnableClearType = false
+        };
+    }
+
     private void EnsureDiscClock()
     {
+        var lowTier = (RenderCapability.Tier >> 16) < 2;
+        var frameRate = lowTier ? 30 : 60;
         if (_discClock is null)
         {
             var animation = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(40))
             {
                 RepeatBehavior = RepeatBehavior.Forever
             };
+            Timeline.SetDesiredFrameRate(animation, frameRate);
             var clock = animation.CreateClock();
             DiscRotate.ApplyAnimationClock(RotateTransform.AngleProperty, clock);
             _discClock = clock;
@@ -84,6 +134,7 @@ public partial class NowPlayingView : UserControl
             {
                 RepeatBehavior = RepeatBehavior.Forever
             };
+            Timeline.SetDesiredFrameRate(animation, frameRate);
             var clock = animation.CreateClock();
             MelodyRotate.ApplyAnimationClock(RotateTransform.AngleProperty, clock);
             _melodyClock = clock;
@@ -97,7 +148,8 @@ public partial class NowPlayingView : UserControl
             return;
         }
 
-        var shouldSpin = IsVisible && _player?.IsPlaying == true;
+        var minimized = _window?.WindowState == WindowState.Minimized;
+        var shouldSpin = IsVisible && !minimized && _player?.IsPlaying == true;
         ParticleHaloView.IsActive = shouldSpin;
         if (shouldSpin == !_clockPaused)
         {

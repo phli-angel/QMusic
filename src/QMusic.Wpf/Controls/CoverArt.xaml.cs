@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using MaterialDesignThemes.Wpf;
 using QMusic.Wpf.Services;
 
@@ -30,6 +31,27 @@ public partial class CoverArt : UserControl
             typeof(CoverArt),
             new PropertyMetadata(PackIconKind.MusicNote));
 
+    public static readonly DependencyProperty DecodeWidthProperty =
+        DependencyProperty.Register(
+            nameof(DecodeWidth),
+            typeof(int),
+            typeof(CoverArt),
+            new PropertyMetadata(0, OnPresentationChanged));
+
+    public static readonly DependencyProperty BackdropProperty =
+        DependencyProperty.Register(
+            nameof(Backdrop),
+            typeof(bool),
+            typeof(CoverArt),
+            new PropertyMetadata(false, OnPresentationChanged));
+
+    public static readonly DependencyProperty ShowPlaceholderProperty =
+        DependencyProperty.Register(
+            nameof(ShowPlaceholder),
+            typeof(bool),
+            typeof(CoverArt),
+            new PropertyMetadata(true));
+
     public CoverArt()
     {
         InitializeComponent();
@@ -53,11 +75,37 @@ public partial class CoverArt : UserControl
         set => SetValue(PlaceholderIconProperty, value);
     }
 
+    public int DecodeWidth
+    {
+        get => (int)GetValue(DecodeWidthProperty);
+        set => SetValue(DecodeWidthProperty, value);
+    }
+
+    public bool Backdrop
+    {
+        get => (bool)GetValue(BackdropProperty);
+        set => SetValue(BackdropProperty, value);
+    }
+
+    public bool ShowPlaceholder
+    {
+        get => (bool)GetValue(ShowPlaceholderProperty);
+        set => SetValue(ShowPlaceholderProperty, value);
+    }
+
     private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is CoverArt cover)
         {
             _ = cover.LoadImageAsync(e.NewValue as string);
+        }
+    }
+
+    private static void OnPresentationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is CoverArt cover)
+        {
+            _ = cover.LoadImageAsync(cover.Source);
         }
     }
 
@@ -72,7 +120,9 @@ public partial class CoverArt : UserControl
 
         try
         {
-            var image = await ImageLoader.LoadAsync(source);
+            BitmapSource? image = Backdrop
+                ? await ImageLoader.LoadBackdropAsync(source)
+                : await ImageLoader.LoadAsync(source, ResolveDecodeWidth());
             if (version == _loadVersion && image is not null)
             {
                 ImageBrush.ImageSource = image;
@@ -85,5 +135,26 @@ public partial class CoverArt : UserControl
                 ImageBrush.ImageSource = null;
             }
         }
+    }
+
+    private int ResolveDecodeWidth()
+    {
+        if (DecodeWidth > 0)
+        {
+            return DecodeWidth;
+        }
+
+        var maxSize = 0d;
+        if (!double.IsNaN(Width) && !double.IsInfinity(Width) && Width > 0)
+        {
+            maxSize = Math.Max(maxSize, Width);
+        }
+
+        if (!double.IsNaN(Height) && !double.IsInfinity(Height) && Height > 0)
+        {
+            maxSize = Math.Max(maxSize, Height);
+        }
+
+        return maxSize > 0 ? (int)Math.Ceiling(maxSize * 2d) : 448;
     }
 }

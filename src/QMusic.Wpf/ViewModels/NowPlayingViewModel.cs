@@ -22,16 +22,20 @@ public sealed partial class NowPlayingViewModel : ObservableObject, IDisposable
     public NowPlayingViewModel(
         PlayerViewModel player,
         IMusicCatalogService catalog,
-        ToastService toast)
+        ToastService toast,
+        ThemeService theme)
     {
         Player = player;
         _catalog = catalog;
         _toast = toast;
+        Theme = theme;
         Player.PropertyChanged += OnPlayerPropertyChanged;
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
     }
 
     public PlayerViewModel Player { get; }
+
+    public ThemeService Theme { get; }
 
     public ObservableCollection<LyricLineViewModel> Lyrics { get; } = [];
 

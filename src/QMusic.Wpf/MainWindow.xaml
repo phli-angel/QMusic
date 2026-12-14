@@ -459,6 +459,7 @@
                     </Grid.ColumnDefinitions>
                     <Grid Width="54" Height="54" VerticalAlignment="Center">
                         <controls:CoverArt CornerRadius="27"
+                                           DecodeWidth="160"
                                            Source="{Binding Player.CurrentSong.CoverUrl}" />
                         <Ellipse Width="10"
                                  Height="10"
@@ -923,21 +924,33 @@
                                              Foreground="{DynamicResource AccentBrush}"
                                              RenderTransformOrigin="0.5,0.5">
                         <materialDesign:PackIcon.RenderTransform>
-                            <RotateTransform x:Name="MvSpinner" />
+                            <RotateTransform />
                         </materialDesign:PackIcon.RenderTransform>
-                        <materialDesign:PackIcon.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetName="MvSpinner"
-                                                         Storyboard.TargetProperty="Angle"
-                                                         From="0"
-                                                         To="360"
-                                                         Duration="0:0:0.9" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </materialDesign:PackIcon.Triggers>
+                        <materialDesign:PackIcon.Style>
+                            <Style TargetType="materialDesign:PackIcon">
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Player.IsVideoMode}" Value="True" />
+                                            <Condition Binding="{Binding Player.IsLoading}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <MultiDataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="MvSpinnerStoryboard">
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                     From="0"
+                                                                     To="360"
+                                                                     Duration="0:0:0.9" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </MultiDataTrigger.EnterActions>
+                                        <MultiDataTrigger.ExitActions>
+                                            <StopStoryboard BeginStoryboardName="MvSpinnerStoryboard" />
+                                        </MultiDataTrigger.ExitActions>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </materialDesign:PackIcon.Style>
                     </materialDesign:PackIcon>
                     <TextBlock Text="{Binding Player.LoadingMessage}"
                                Margin="0,12,0,0"

@@ -109,21 +109,16 @@
           MouseLeave="OnMouseLeave"
           controls:RoundedClip.Radius="22">
 
-        <!-- Stretched Gaussian-blurred backdrop -->
-        <Image HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch"
-               Margin="-28"
-               Stretch="UniformToFill"
-               Opacity="0.96"
-               IsHitTestVisible="False"
-               RenderOptions.BitmapScalingMode="Linear"
-               Source="{Binding SelectedBanner.ImageSource, ElementName=Root, Converter={StaticResource StringToImageSourceConverter}}">
-            <Image.Effect>
-                <BlurEffect Radius="58"
-                            KernelType="Gaussian"
-                            RenderingBias="Performance" />
-            </Image.Effect>
-        </Image>
+        <!-- Pre-blurred backdrop (blur is baked once per image, no live shader effect) -->
+        <controls:CoverArt HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"
+                           Margin="-28"
+                           CornerRadius="0"
+                           Opacity="0.96"
+                           IsHitTestVisible="False"
+                           Backdrop="True"
+                           ShowPlaceholder="False"
+                           Source="{Binding SelectedBanner.ImageSource, ElementName=Root}" />
 
         <Border Background="{DynamicResource BannerVeilBrush}" IsHitTestVisible="False" />
 
@@ -214,6 +209,7 @@
                                       Color="#000000" />
                 </Border.Effect>
                 <controls:CoverArt CornerRadius="12"
+                                   DecodeWidth="768"
                                    Source="{Binding SelectedBanner.ImageSource, ElementName=Root}" />
             </Border>
         </Grid>

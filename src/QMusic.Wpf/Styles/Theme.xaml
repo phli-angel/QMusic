@@ -93,7 +93,7 @@
     <converters:EqualityConverter x:Key="EqualityConverter" />
     <converters:FavoriteContainsConverter x:Key="FavoriteContainsConverter" />
     <converters:PlaylistFavoriteContainsConverter x:Key="PlaylistFavoriteContainsConverter" />
-    <converters:StringToImageSourceConverter x:Key="StringToImageSourceConverter" />
+    <converters:SongOrdinalConverter x:Key="SongOrdinalConverter" />
 
     <Style x:Key="NoFocusVisualStyle">
         <Setter Property="Control.Template" Value="{x:Null}" />

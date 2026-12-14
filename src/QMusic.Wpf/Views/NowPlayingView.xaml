@@ -20,18 +20,14 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- Blurred song promo backdrop with frosted glass -->
+        <!-- Blurred song promo backdrop (blur is baked once per image, no live shader effect) -->
         <Grid IsHitTestVisible="False">
-            <controls:CoverArt Source="{Binding Player.BackdropUrl}"
+            <controls:CoverArt Source="{Binding Player.CurrentSong.CoverUrl}"
                                CornerRadius="0"
                                Margin="-56"
-                               Opacity="0.8">
-                <controls:CoverArt.Effect>
-                    <BlurEffect Radius="62"
-                                KernelType="Gaussian"
-                                RenderingBias="Performance" />
-                </controls:CoverArt.Effect>
-            </controls:CoverArt>
+                               Opacity="0.8"
+                               Backdrop="True"
+                               ShowPlaceholder="False" />
 
             <Border Background="{DynamicResource NowPlayingVeilBrush}" />
 
@@ -160,41 +156,48 @@
                              StrokeThickness="1" />
                     <Grid Width="272"
                           Height="272"
-                          RenderTransformOrigin="0.5,0.5">
+                          RenderTransformOrigin="0.5,0.5"
+                          RenderOptions.BitmapScalingMode="Linear">
                         <Grid.RenderTransform>
                             <RotateTransform x:Name="DiscRotate" />
                         </Grid.RenderTransform>
-                        <controls:CoverArt CornerRadius="136"
-                                           Source="{Binding Player.CurrentSong.CoverUrl}" />
-                        <controls:MelodyRing Width="304"
+                        <Grid x:Name="DiscLayer">
+                            <controls:CoverArt CornerRadius="136"
+                                               DecodeWidth="768"
+                                               Source="{Binding Player.CurrentSong.CoverUrl}" />
+                        </Grid>
+                    </Grid>
+                    <Ellipse Width="226"
+                             Height="226"
+                             Stroke="{DynamicResource OverlaySoftBrush}"
+                             StrokeThickness="1"
+                             IsHitTestVisible="False" />
+                    <Ellipse Width="186"
+                             Height="186"
+                             Stroke="{DynamicResource OverlaySoftBrush}"
+                             StrokeThickness="1"
+                             IsHitTestVisible="False" />
+                    <Grid Width="304"
+                          Height="304"
+                          RenderTransformOrigin="0.5,0.5"
+                          IsHitTestVisible="False"
+                          RenderOptions.BitmapScalingMode="Linear">
+                        <Grid.RenderTransform>
+                            <RotateTransform x:Name="MelodyRotate" />
+                        </Grid.RenderTransform>
+                        <controls:MelodyRing x:Name="MelodyRingLayer"
+                                             Width="304"
                                              Height="304"
-                                             Margin="-16"
-                                             RenderTransformOrigin="0.5,0.5"
                                              Stroke="{DynamicResource AccentBrush}"
                                              Amplitude="4.6"
                                              StrokeThickness="1.1"
                                              Opacity="0.86"
-                                             IsHitTestVisible="False">
-                            <controls:MelodyRing.RenderTransform>
-                                <RotateTransform x:Name="MelodyRotate" />
-                            </controls:MelodyRing.RenderTransform>
-                        </controls:MelodyRing>
-                        <Ellipse Width="226"
-                                 Height="226"
-                                 Stroke="{DynamicResource OverlaySoftBrush}"
-                                 StrokeThickness="1"
-                                 IsHitTestVisible="False" />
-                        <Ellipse Width="186"
-                                 Height="186"
-                                 Stroke="{DynamicResource OverlaySoftBrush}"
-                                 StrokeThickness="1"
-                                 IsHitTestVisible="False" />
-                        <controls:ParticleHalo x:Name="ParticleHaloView"
-                                               Width="304"
-                                               Height="304"
-                                               Margin="-16"
-                                               IsHitTestVisible="False" />
+                                             IsHitTestVisible="False" />
                     </Grid>
+                    <controls:ParticleHalo x:Name="ParticleHaloView"
+                                           Width="304"
+                                           Height="304"
+                                           IsHitTestVisible="False" />
                     <Border Width="46"
                             Height="46"
                             Background="#E60A0D0C"
@@ -345,21 +348,29 @@
                                                      RenderTransformOrigin="0.5,0.5"
                                                      Visibility="{Binding IsLoadingLyrics, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <materialDesign:PackIcon.RenderTransform>
-                                    <RotateTransform x:Name="LyricsSpinner" />
+                                    <RotateTransform />
                                 </materialDesign:PackIcon.RenderTransform>
-                                <materialDesign:PackIcon.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard RepeatBehavior="Forever">
-                                                <DoubleAnimation Storyboard.TargetName="LyricsSpinner"
-                                                                 Storyboard.TargetProperty="Angle"
-                                                                 From="0"
-                                                                 To="360"
-                                                                 Duration="0:0:0.9" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </materialDesign:PackIcon.Triggers>
+                                <materialDesign:PackIcon.Style>
+                                    <Style TargetType="materialDesign:PackIcon">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLoadingLyrics}" Value="True">
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard x:Name="LyricsSpinnerStoryboard">
+                                                        <Storyboard RepeatBehavior="Forever">
+                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                             From="0"
+                                                                             To="360"
+                                                                             Duration="0:0:0.9" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="LyricsSpinnerStoryboard" />
+                                                </DataTrigger.ExitActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </materialDesign:PackIcon.Style>
                             </materialDesign:PackIcon>
                         </Grid>
                         <TextBlock Text="{Binding LyricsMessage}"

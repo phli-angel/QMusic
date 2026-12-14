@@ -1,8 +1,10 @@
 using System.Collections;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using QMusic.Application.Localization;
 using QMusic.Domain.Music;
 
@@ -10,12 +12,14 @@ namespace QMusic.Wpf.Controls;
 
 public partial class SongList : UserControl
 {
+    private bool _rebuildPending;
+
     public static readonly DependencyProperty SongsProperty =
         DependencyProperty.Register(
             nameof(Songs),
             typeof(IEnumerable),
             typeof(SongList),
-            new PropertyMetadata(null));
+            new PropertyMetadata(null, OnSongsChanged));
 
     public static readonly DependencyProperty PlayCommandProperty =
         DependencyProperty.Register(
@@ -52,6 +56,20 @@ public partial class SongList : UserControl
             typeof(SongList),
             new PropertyMetadata(L.T("暂无可播放的歌曲")));
 
+    public static readonly DependencyProperty HeaderProperty =
+        DependencyProperty.Register(
+            nameof(Header),
+            typeof(object),
+            typeof(SongList),
+            new PropertyMetadata(null, OnStructureChanged));
+
+    public static readonly DependencyProperty FooterProperty =
+        DependencyProperty.Register(
+            nameof(Footer),
+            typeof(object),
+            typeof(SongList),
+            new PropertyMetadata(null, OnStructureChanged));
+
     public static readonly DependencyProperty CurrentSongIdProperty =
         DependencyProperty.Register(
             nameof(CurrentSongId),
@@ -69,6 +87,7 @@ public partial class SongList : UserControl
     public SongList()
     {
         InitializeComponent();
+        Loaded += (_, _) => ScheduleRebuild();
     }
 
     public IEnumerable? Songs
@@ -107,6 +126,18 @@ public partial class SongList : UserControl
         set => SetValue(EmptyTextProperty, value);
     }
 
+    public object? Header
+    {
+        get => GetValue(HeaderProperty);
+        set => SetValue(HeaderProperty, value);
+    }
+
+    public object? Footer
+    {
+        get => GetValue(FooterProperty);
+        set => SetValue(FooterProperty, value);
+    }
+
     public long CurrentSongId
     {
         get => (long)GetValue(CurrentSongIdProperty);
@@ -121,13 +152,13 @@ public partial class SongList : UserControl
 
     public bool LocateCurrentSong()
     {
-        if (CurrentSongId <= 0 || Songs is null)
+        if (CurrentSongId <= 0)
         {
             return false;
         }
 
         object? target = null;
-        foreach (var item in Songs)
+        foreach (var item in TracksList.Items)
         {
             if (item is Song song && song.Id == CurrentSongId)
             {
@@ -136,12 +167,12 @@ public partial class SongList : UserControl
             }
         }
 
-        if (target is null ||
-            FindParentScrollViewer(this) is not ScrollViewer scrollViewer)
+        if (target is null || FindVisualChild<ScrollViewer>(TracksList) is not { } scrollViewer)
         {
             return false;
         }
 
+        TracksList.ScrollIntoView(target);
         TracksList.UpdateLayout();
         if (TracksList.ItemContainerGenerator.ContainerFromItem(target) is not ListBoxItem container)
         {
@@ -149,12 +180,126 @@ public partial class SongList : UserControl
         }
 
         container.UpdateLayout();
-        var position = container.TransformToAncestor(scrollViewer).Transform(new Point(0, 0));
-        var margin = Math.Max(28, (scrollViewer.ViewportHeight - container.ActualHeight) / 3);
-        var offset = scrollViewer.VerticalOffset + position.Y - margin;
-        scrollViewer.ScrollToVerticalOffset(
-            Math.Clamp(offset, 0, scrollViewer.ScrollableHeight));
-        return true;
+        try
+        {
+            var position = container.TransformToAncestor(scrollViewer).Transform(new Point(0, 0));
+            var margin = Math.Max(28, (scrollViewer.ViewportHeight - container.ActualHeight) / 3);
+            var offset = scrollViewer.VerticalOffset + position.Y - margin;
+            scrollViewer.ScrollToVerticalOffset(
+                Math.Clamp(offset, 0, scrollViewer.ScrollableHeight));
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static void OnSongsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not SongList list)
+        {
+            return;
+        }
+
+        if (e.OldValue is INotifyCollectionChanged oldNotify)
+        {
+            oldNotify.CollectionChanged -= list.OnSongsCollectionChanged;
+        }
+
+        if (e.NewValue is INotifyCollectionChanged newNotify)
+        {
+            newNotify.CollectionChanged += list.OnSongsCollectionChanged;
+        }
+
+        list.ScheduleRebuild();
+    }
+
+    private static void OnStructureChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is SongList list)
+        {
+            list.ScheduleRebuild();
+        }
+    }
+
+    private void OnSongsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        ScheduleRebuild();
+
+    private void ScheduleRebuild()
+    {
+        if (_rebuildPending)
+        {
+            return;
+        }
+
+        _rebuildPending = true;
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                _rebuildPending = false;
+                RebuildItems();
+            }),
+            DispatcherPriority.DataBind);
+    }
+
+    private void RebuildItems()
+    {
+        var songs = new List<Song>();
+        if (Songs is not null)
+        {
+            foreach (var item in Songs)
+            {
+                if (item is Song song)
+                {
+                    songs.Add(song);
+                }
+            }
+        }
+
+        var items = new List<object>(songs.Count + 4);
+        if (Header is not null)
+        {
+            items.Add(SongListSpecialItem.Header);
+        }
+
+        items.Add(SongListSpecialItem.ColumnHeader);
+        if (songs.Count == 0)
+        {
+            items.Add(SongListSpecialItem.Empty);
+        }
+        else
+        {
+            items.AddRange(songs);
+        }
+
+        if (Footer is not null)
+        {
+            items.Add(SongListSpecialItem.Footer);
+        }
+
+        TracksList.ItemsSource = items;
+    }
+
+    private void TracksList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (FindVisualChild<ScrollViewer>(TracksList) is { ScrollableHeight: > 0 })
+        {
+            return;
+        }
+
+        var outerViewer = FindParentScrollViewer(this);
+        if (outerViewer is null)
+        {
+            return;
+        }
+
+        var targetOffset = Math.Clamp(
+            outerViewer.VerticalOffset - e.Delta * 0.45,
+            0,
+            outerViewer.ScrollableHeight);
+        outerViewer.ScrollToVerticalOffset(targetOffset);
+        e.Handled = true;
     }
 
     private void TracksList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -171,22 +316,6 @@ public partial class SongList : UserControl
         }
     }
 
-    private void TracksList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        var scrollViewer = FindParentScrollViewer(this);
-        if (scrollViewer is null)
-        {
-            return;
-        }
-
-        var targetOffset = Math.Clamp(
-            scrollViewer.VerticalOffset - e.Delta * 0.45,
-            0,
-            scrollViewer.ScrollableHeight);
-        scrollViewer.ScrollToVerticalOffset(targetOffset);
-        e.Handled = true;
-    }
-
     private static ScrollViewer? FindParentScrollViewer(DependencyObject element)
     {
         var current = VisualTreeHelper.GetParent(element);
@@ -198,6 +327,26 @@ public partial class SongList : UserControl
             }
 
             current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            var nested = FindVisualChild<T>(child);
+            if (nested is not null)
+            {
+                return nested;
+            }
         }
 
         return null;
@@ -217,4 +366,36 @@ public partial class SongList : UserControl
 
         return false;
     }
+}
+
+public enum SongListSpecialItem
+{
+    Header,
+    ColumnHeader,
+    Empty,
+    Footer
+}
+
+public sealed class SongListItemTemplateSelector : DataTemplateSelector
+{
+    public DataTemplate? SongTemplate { get; set; }
+
+    public DataTemplate? ColumnHeaderTemplate { get; set; }
+
+    public DataTemplate? EmptyTemplate { get; set; }
+
+    public DataTemplate? PageHeaderTemplate { get; set; }
+
+    public DataTemplate? PageFooterTemplate { get; set; }
+
+    public override DataTemplate? SelectTemplate(object item, DependencyObject container) =>
+        item switch
+        {
+            Song => SongTemplate,
+            SongListSpecialItem.ColumnHeader => ColumnHeaderTemplate,
+            SongListSpecialItem.Empty => EmptyTemplate,
+            SongListSpecialItem.Header => PageHeaderTemplate,
+            SongListSpecialItem.Footer => PageFooterTemplate,
+            _ => base.SelectTemplate(item, container)
+        };
 }

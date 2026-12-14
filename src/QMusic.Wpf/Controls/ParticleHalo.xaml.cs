@@ -64,8 +64,10 @@ public partial class ParticleHalo : UserControl
         var size = ActualWidth > 0 ? ActualWidth : 304;
         var center = size / 2;
         var random = new Random(20260512);
+        var tier = RenderCapability.Tier >> 16;
+        var count = tier >= 2 ? 16 : tier == 1 ? 12 : 10;
 
-        for (var index = 0; index < 24; index++)
+        for (var index = 0; index < count; index++)
         {
             var angle = random.NextDouble() * Math.PI * 2;
             var radius = center - 4 - random.NextDouble() * 11;
@@ -77,11 +79,9 @@ public partial class ParticleHalo : UserControl
             {
                 Width = haloSize,
                 Height = haloSize,
-                Opacity = 0.5,
-                RenderTransformOrigin = new Point(0.5, 0.5)
+                Opacity = 0.42,
+                IsHitTestVisible = false
             };
-            var scale = new ScaleTransform(1, 1);
-            visual.RenderTransform = scale;
 
             var glow = new Ellipse
             {
@@ -108,9 +108,8 @@ public partial class ParticleHalo : UserControl
 
             _particles.Add(new ParticleVisual(
                 visual,
-                scale,
                 PeakOpacity: 0.62 + random.NextDouble() * 0.34,
-                Duration: TimeSpan.FromMilliseconds(random.Next(900, 2300)),
+                Duration: TimeSpan.FromMilliseconds(random.Next(1100, 2500)),
                 Delay: TimeSpan.FromMilliseconds(random.Next(0, 1800))));
         }
     }
@@ -137,31 +136,15 @@ public partial class ParticleHalo : UserControl
     {
         foreach (var particle in _particles)
         {
-            var opacity = new DoubleAnimation(0.08, particle.PeakOpacity, particle.Duration)
+            var opacity = new DoubleAnimation(0.1, particle.PeakOpacity, particle.Duration)
             {
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
                 BeginTime = particle.Delay,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
             };
+            Timeline.SetDesiredFrameRate(opacity, 30);
             particle.Visual.BeginAnimation(OpacityProperty, opacity);
-
-            var scaleX = new DoubleAnimation(0.62, 1.18, particle.Duration)
-            {
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                BeginTime = particle.Delay,
-                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-            };
-            var scaleY = new DoubleAnimation(0.62, 1.18, particle.Duration)
-            {
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                BeginTime = particle.Delay,
-                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-            };
-            particle.Scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
-            particle.Scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
         }
     }
 
@@ -170,17 +153,12 @@ public partial class ParticleHalo : UserControl
         foreach (var particle in _particles)
         {
             particle.Visual.BeginAnimation(OpacityProperty, null);
-            particle.Scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            particle.Scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
             particle.Visual.Opacity = 0.42;
-            particle.Scale.ScaleX = 0.78;
-            particle.Scale.ScaleY = 0.78;
         }
     }
 
     private sealed record ParticleVisual(
         Grid Visual,
-        ScaleTransform Scale,
         double PeakOpacity,
         TimeSpan Duration,
         TimeSpan Delay);

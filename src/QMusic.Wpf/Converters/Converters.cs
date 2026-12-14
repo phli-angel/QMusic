@@ -2,7 +2,6 @@ using System.Collections;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using System.Windows.Media.Imaging;
 using QMusic.Domain.Music;
 using QMusic.Wpf.Services;
 
@@ -238,38 +237,33 @@ public sealed class FavoriteContainsConverter : IMultiValueConverter
         throw new NotSupportedException();
 }
 
-public sealed class StringToImageSourceConverter : IValueConverter
+public sealed class SongOrdinalConverter : IMultiValueConverter
 {
-    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is not string source || string.IsNullOrWhiteSpace(source))
+        if (values.Length < 2 || values[0] is not Song song || values[1] is not IEnumerable songs)
         {
-            return null;
+            return string.Empty;
         }
 
-        try
+        var ordinal = 1;
+        foreach (var item in songs)
         {
-            var uri = source.StartsWith("pack:", StringComparison.OrdinalIgnoreCase) ||
-                      source.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                      source.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                ? new Uri(source, UriKind.Absolute)
-                : new Uri(source, UriKind.RelativeOrAbsolute);
+            if (item is Song candidate)
+            {
+                if (candidate.Id == song.Id)
+                {
+                    return ordinal.ToString(culture);
+                }
 
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = uri;
-            bitmap.CacheOption = BitmapCacheOption.OnDemand;
-            bitmap.CreateOptions = BitmapCreateOptions.DelayCreation;
-            bitmap.EndInit();
-            return bitmap;
+                ordinal++;
+            }
         }
-        catch (Exception)
-        {
-            return null;
-        }
+
+        return string.Empty;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
 

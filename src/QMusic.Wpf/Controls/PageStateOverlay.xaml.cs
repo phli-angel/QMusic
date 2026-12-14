@@ -1,11 +1,16 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace QMusic.Wpf.Controls;
 
 public partial class PageStateOverlay : UserControl
 {
+    private AnimationClock? _spinnerClock;
+    private bool _spinnerPaused;
+
     public static readonly DependencyProperty IsLoadingProperty =
         DependencyProperty.Register(
             nameof(IsLoading),
@@ -30,6 +35,8 @@ public partial class PageStateOverlay : UserControl
     public PageStateOverlay()
     {
         InitializeComponent();
+        Loaded += (_, _) => UpdateSpinner();
+        Unloaded += (_, _) => PauseSpinner();
         UpdateState();
     }
 
@@ -66,5 +73,63 @@ public partial class PageStateOverlay : UserControl
         LoadingPanel.Visibility = IsLoading ? Visibility.Visible : Visibility.Collapsed;
         ErrorPanel.Visibility = !IsLoading && hasError ? Visibility.Visible : Visibility.Collapsed;
         ErrorText.Text = ErrorMessage;
+        UpdateSpinner();
+    }
+
+    private void UpdateSpinner()
+    {
+        var shouldSpin = IsLoading && IsLoaded;
+        if (shouldSpin && _spinnerClock is null)
+        {
+            var animation = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.9))
+            {
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            Timeline.SetDesiredFrameRate(animation, 30);
+            var clock = animation.CreateClock();
+            SpinnerRotate.ApplyAnimationClock(RotateTransform.AngleProperty, clock);
+            _spinnerClock = clock;
+            _spinnerPaused = false;
+            return;
+        }
+
+        if (_spinnerClock is null || shouldSpin == !_spinnerPaused)
+        {
+            return;
+        }
+
+        try
+        {
+            if (shouldSpin)
+            {
+                _spinnerClock.Controller.Resume();
+            }
+            else
+            {
+                _spinnerClock.Controller.Pause();
+            }
+
+            _spinnerPaused = !shouldSpin;
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private void PauseSpinner()
+    {
+        if (_spinnerClock is null || _spinnerPaused)
+        {
+            return;
+        }
+
+        try
+        {
+            _spinnerClock.Controller.Pause();
+            _spinnerPaused = true;
+        }
+        catch (InvalidOperationException)
+        {
+        }
     }
 }

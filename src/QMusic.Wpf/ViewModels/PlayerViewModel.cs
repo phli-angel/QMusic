@@ -179,29 +179,6 @@ public sealed partial class PlayerViewModel : ObservableObject
 
     public string DisplayArtist => CurrentSong?.Artist ?? L.T("让好音乐陪你度过此刻");
 
-    public string BackdropUrl => BuildBackdropUrl(CurrentSong?.CoverUrl);
-
-    private static string BuildBackdropUrl(string? coverUrl)
-    {
-        if (string.IsNullOrWhiteSpace(coverUrl))
-        {
-            return string.Empty;
-        }
-
-        if (!coverUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-        {
-            return coverUrl;
-        }
-
-        if (coverUrl.Contains("param=", StringComparison.OrdinalIgnoreCase))
-        {
-            return coverUrl;
-        }
-
-        var separator = coverUrl.Contains('?') ? '&' : '?';
-        return $"{coverUrl}{separator}param=1600y900";
-    }
-
     partial void OnPlayModeChanged(PlaybackMode value)
     {
         OnPropertyChanged(nameof(PlayModeText));
@@ -219,7 +196,6 @@ public sealed partial class PlayerViewModel : ObservableObject
         OnPropertyChanged(nameof(HasCurrentSong));
         OnPropertyChanged(nameof(DisplayTitle));
         OnPropertyChanged(nameof(DisplayArtist));
-        OnPropertyChanged(nameof(BackdropUrl));
         IsCurrentFavorite = value is not null && _favorites.IsFavorite(value.Id);
     }
 

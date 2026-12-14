@@ -9,6 +9,8 @@ namespace QMusic.Application.Services;
 public sealed class MusicCatalogService : IMusicCatalogService
 {
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(5);
+    private const int MaxCachedPlaylists = 12;
+    private const int MaxCachedLyrics = 200;
 
     private readonly IMusicApiClient _api;
     private readonly SemaphoreSlim _homeGate = new(1, 1);
@@ -128,6 +130,7 @@ public sealed class MusicCatalogService : IMusicCatalogService
                 cancellationToken);
 
             _playlists[playlistId] = new CacheEntry<PlaylistDetail>(playlist, DateTimeOffset.UtcNow);
+            TrimCache(_playlists, MaxCachedPlaylists);
             return playlist;
         }
         finally
@@ -309,6 +312,7 @@ public sealed class MusicCatalogService : IMusicCatalogService
 
             var lyrics = await _api.GetLyricsAsync(songId, cancellationToken);
             _lyrics[songId] = new CacheEntry<LyricsDocument>(lyrics, DateTimeOffset.UtcNow);
+            TrimCache(_lyrics, MaxCachedLyrics);
             return lyrics;
         }
         finally
@@ -375,6 +379,24 @@ public sealed class MusicCatalogService : IMusicCatalogService
 
     private static bool IsFresh(DateTimeOffset loadedAt) =>
         DateTimeOffset.UtcNow - loadedAt < CacheLifetime;
+
+    private static void TrimCache<T>(Dictionary<long, CacheEntry<T>> cache, int maxCount)
+    {
+        if (cache.Count <= maxCount)
+        {
+            return;
+        }
+
+        var expiredKeys = cache
+            .OrderBy(pair => pair.Value.LoadedAt)
+            .Take(cache.Count - maxCount)
+            .Select(pair => pair.Key)
+            .ToArray();
+        foreach (var key in expiredKeys)
+        {
+            cache.Remove(key);
+        }
+    }
 
     private sealed record CacheEntry<T>(T Value, DateTimeOffset LoadedAt);
 }

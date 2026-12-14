@@ -120,6 +120,8 @@ public sealed partial class ThemeService : ObservableObject
     [ObservableProperty]
     private AppTheme _currentTheme = AppTheme.Dark;
 
+    public event EventHandler? ThemeChanged;
+
     public bool IsDark => CurrentTheme == AppTheme.Dark;
 
     partial void OnCurrentThemeChanged(AppTheme value) =>
@@ -143,6 +145,7 @@ public sealed partial class ThemeService : ObservableObject
         }
 
         CurrentTheme = theme;
+        ThemeChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ToggleTheme() =>
